@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语词汇量测试 | 40 题快速测估你的词汇级别</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#eef2ff 0%,#f8fafc 45%,#ecfeff 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    color:#0f172a;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:32px 16px 48px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:660px;}
+
+  .card{
+    background:#fff;
+    border-radius:24px;
+    padding:34px 32px;
+    box-shadow:0 20px 45px -24px rgba(15,23,42,.28), 0 0 0 1px rgba(15,23,42,.05);
+  }
+  .screen{display:none;}
+  .screen.active{display:block;animation:fadeUp .35s cubic-bezier(.4,0,.2,1);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes popIn{from{opacity:0;transform:translateY(6px) scale(.97);}to{opacity:1;transform:none;}}
+
+  /* ---------- 开始屏 ---------- */
+  .hero-tag{
+    display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;
+    color:#6366f1;background:#eef2ff;padding:5px 12px;border-radius:99px;margin-bottom:16px;
+  }
+  h1{font-size:30px;margin:0 0 10px;letter-spacing:-.5px;font-weight:800;line-height:1.25;}
+  .subtitle{color:#64748b;font-size:15px;margin:0;line-height:1.6;}
+
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0;}
+  .feature{background:#f8fafc;border-radius:14px;padding:16px 10px;text-align:center;}
+  .feature b{display:block;font-size:22px;font-weight:800;color:#4f46e5;line-height:1.2;}
+  .feature span{font-size:12px;color:#64748b;}
+
+  .rules h3{font-size:15px;margin:0 0 12px;font-weight:700;color:#1e293b;}
+  .rules ul{margin:0 0 26px;padding-left:20px;color:#475569;font-size:14px;line-height:1.85;}
+  .rules li{margin-bottom:4px;}
+  .rules b{color:#4f46e5;}
+
+  .btn-primary{
+    width:100%;padding:16px;border:none;border-radius:14px;cursor:pointer;
+    font-size:16px;font-weight:700;color:#fff;font-family:inherit;
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    box-shadow:0 12px 24px -10px rgba(99,102,241,.7);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 28px -10px rgba(99,102,241,.8);}
+  .btn-primary:active{transform:translateY(0);}
+
+  /* ---------- 测试屏 ---------- */
+  .quiz-top{margin-bottom:26px;}
+  .quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:#64748b;}
+  .band-tag{font-size:12px;font-weight:700;color:#6366f1;background:#eef2ff;padding:4px 11px;border-radius:99px;}
+  .progress{height:8px;background:#eef2f7;border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#6366f1,#8b5cf6);transition:width .35s ease;}
+
+  .word-box{text-align:center;padding:22px 0 30px;}
+  .word{
+    font-size:clamp(34px,9vw,46px);font-weight:800;letter-spacing:-1px;
+    color:#0f172a;line-height:1.15;word-break:break-word;
+  }
+  .hint{font-size:13px;color:#94a3b8;margin-top:12px;}
+
+  .options{display:flex;flex-direction:column;gap:11px;margin-bottom:16px;}
+  .option{
+    display:flex;align-items:center;gap:13px;width:100%;
+    padding:15px 17px;border:1.5px solid #e2e8f0;border-radius:14px;
+    background:#fff;cursor:pointer;text-align:left;
+    font-size:15.5px;color:#1e293b;font-family:inherit;font-weight:500;
+    transition:all .18s ease;
+  }
+  .option:hover:not(:disabled){border-color:#a5b4fc;background:#f5f3ff;transform:translateY(-1px);}
+  .option:disabled{cursor:default;}
+  .option .letter{
+    width:26px;height:26px;flex:none;display:grid;place-items:center;
+    border-radius:8px;background:#f1f5f9;color:#64748b;font-size:12.5px;font-weight:800;
+    transition:all .18s ease;
+  }
+  .option:hover:not(:disabled) .letter{background:#ddd6fe;color:#6d28d9;}
+  .option.correct{border-color:#10b981;background:#ecfdf5;color:#047857;font-weight:700;}
+  .option.correct .letter{background:#a7f3d0;color:#047857;}
+  .option.wrong{border-color:#ef4444;background:#fef2f2;color:#b91c1c;}
+  .option.wrong .letter{background:#fecaca;color:#b91c1c;}
+
+  .dont-know{
+    width:100%;padding:14px;border:1.5px dashed #cbd5e1;border-radius:14px;
+    background:transparent;cursor:pointer;font-size:14.5px;color:#64748b;
+    font-family:inherit;font-weight:600;transition:all .18s ease;
+  }
+  .dont-know:hover:not(:disabled){border-color:#94a3b8;color:#475569;background:#f8fafc;}
+  .dont-know:disabled{opacity:.45;cursor:default;}
+
+  /* ---------- 结果屏 ---------- */
+  .result-hero{text-align:center;padding:6px 0 22px;}
+  .result-label{font-size:13px;color:#64748b;font-weight:600;letter-spacing:.04em;}
+  .result-number{
+    font-size:clamp(46px,12vw,62px);font-weight:800;letter-spacing:-2px;line-height:1.1;margin-top:6px;
+    background:linear-gradient(135deg,#6366f1,#a855f7 55%,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .result-unit{font-size:18px;font-weight:700;color:#94a3b8;margin-left:6px;-webkit-text-fill-color:#94a3b8;}
+
+  .badges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  .badge{
+    background:#f8fafc;border-radius:14px;padding:14px 16px;text-align:center;
+    border:1px solid #eef2f7;
+  }
+  .badge b{display:block;font-size:17px;font-weight:800;color:#4f46e5;margin-bottom:2px;}
+  .badge span{font-size:12px;color:#94a3b8;}
+  .exam-line{
+    text-align:center;font-size:13.5px;color:#64748b;margin:0 0 28px;
+    background:#fafafa;border-radius:10px;padding:10px 14px;
+  }
+  .exam-line span{color:#334155;font-weight:700;}
+
+  .section{margin-bottom:26px;}
+  .section h3{font-size:15px;font-weight:700;margin:0 0 16px;color:#1e293b;}
+
+  .band-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
+  .band-name{width:52px;flex:none;text-align:right;font-size:12.5px;font-weight:700;color:#475569;font-variant-numeric:tabular-nums;}
+  .band-bar{flex:1;height:10px;background:#eef2f7;border-radius:99px;overflow:hidden;}
+  .band-fill{height:100%;width:0;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+  .band-fill.high{background:linear-gradient(90deg,#34d399,#10b981);}
+  .band-fill.mid{background:linear-gradient(90deg,#fbbf24,#f59e0b);}
+  .band-fill.low{background:linear-gradient(90deg,#fca5a5,#ef4444);}
+  .band-pct{width:34px;flex:none;font-size:12.5px;color:#64748b;font-variant-numeric:tabular-nums;}
+
+  .advice-box{
+    background:#f8fafc;border-left:3px solid #6366f1;border-radius:12px;
+    padding:16px 18px;font-size:14px;line-height:1.75;color:#334155;
+  }
+  .advice-box p{margin:0 0 10px;}
+  .advice-box p:last-child{margin-bottom:0;}
+  .advice-box b{color:#4f46e5;}
+
+  @media (max-width:520px){
+    body{padding:16px 12px 32px;}
+    .card{padding:26px 20px;border-radius:20px;}
+    h1{font-size:25px;}
+    .option{padding:13px 14px;font-size:15px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 开始屏 ============ -->
+  <section class="card screen active" id="screen-start">
+    <span class="hero-tag">VOCABULARY TEST</span>
+    <h1>英语词汇量测试</h1>
+    <p class="subtitle">40 道单选题，快速测估你的词汇级别</p>
+
+    <div class="features">
+      <div class="feature"><b>40</b><span>道单选题</span></div>
+      <div class="feature"><b>8</b><span>个词频段</span></div>
+      <div class="feature"><b>5</b><span>分钟完成</span></div>
+    </div>
+
+    <div class="rules">
+      <h3>测试说明</h3>
+      <ul>
+        <li>共 40 题，覆盖 <b>1000 / 2000 / 3000 / 4000 / 5000 / 7000 / 10000 / 20000</b> 八个词频段，每段 5 题。</li>
+        <li>每题从 4 个中文释义中选出你认为正确的一个。</li>
+        <li>不认识就点「不认识」——<b>不要猜</b>，猜题会让结果虚高。</li>
+        <li>凭第一直觉作答，选出后自动进入下一题。</li>
+      </ul>
+    </div>
+
+    <button class="btn-primary" onclick="startQuiz()">开始测试</button>
+  </section>
+
+  <!-- ============ 测试屏 ============ -->
+  <section class="card screen" id="screen-quiz">
+    <div class="quiz-top">
+      <div class="quiz-meta">
+        <span id="qIndex">第 1 / 40 题</span>
+        <span class="band-tag" id="bandTag">1000 词频段</span>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="word-box">
+      <div class="word" id="wordEl">word</div>
+      <div class="hint">选择最接近的中文释义</div>
+    </div>
+
+    <div class="options" id="optionsEl"></div>
+    <button class="dont-know" id="dontKnowBtn">不认识 / 没见过这个词</button>
+  </section>
+
+  <!-- ============ 结果屏 ============ -->
+  <section class="card screen" id="screen-result">
+    <div class="result-hero">
+      <div class="result-label">估算词汇量</div>
+      <div class="result-number"><span id="estValue">0</span><span class="result-unit">词</span></div>
+    </div>
+
+    <div class="badges">
+      <div class="badge"><b id="levelName">—</b><span>词汇级别</span></div>
+      <div class="badge"><b id="cefrValue">—</b><span>CEFR 参考</span></div>
+    </div>
+    <p class="exam-line">对应水平参考：<span id="examValue">—</span></p>
+
+    <div class="section">
+      <h3>各词频段掌握情况</h3>
+      <div class="band-bars" id="bandBars"></div>
+    </div>
+
+    <div class="section">
+      <h3>后续学习建议</h3>
+      <div class="advice-box" id="adviceBox"></div>
+    </div>
+
+    <button class="btn-primary" onclick="startQuiz()">再测一次</button>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   词库：8 个词频段 × 5 题 = 40 题
+   size 表示该频段覆盖的单词数量（用于估算词汇量）
+   ========================================================= */
+const BANDS = [
+  {
+    id: '1k', label: '1000', size: 1000,
+    items: [
+      { w:'happy',   opts:['快乐的','悲伤的','愤怒的','疲惫的'], a:0 },
+      { w:'water',   opts:['火','水','空气','土壤'], a:1 },
+      { w:'friend',  opts:['邻居','敌人','朋友','亲戚'], a:2 },
+      { w:'school',  opts:['医院','学校','工厂','图书馆'], a:1 },
+      { w:'morning', opts:['中午','早晨','傍晚','深夜'], a:1 }
+    ]
+  },
+  {
+    id: '2k', label: '2000', size: 1000,
+    items: [
+      { w:'decide',  opts:['描述','决定','拒绝','怀疑'], a:1 },
+      { w:'improve', opts:['证明','减少','改善','拒绝'], a:2 },
+      { w:'perhaps', opts:['当然','总是','也许','从不'], a:2 },
+      { w:'village', opts:['城市','沙漠','村庄','港口'], a:2 },
+      { w:'careful', opts:['粗心的','谨慎的','勇敢的','懒惰的'], a:1 }
+    ]
+  },
+  {
+    id: '3k', label: '3000', size: 1000,
+    items: [
+      { w:'achieve',  opts:['放弃','实现','承认','避免'], a:1 },
+      { w:'opinion',  opts:['机会','选项','意见','义务'], a:2 },
+      { w:'reduce',   opts:['增加','拒绝','减少','推迟'], a:2 },
+      { w:'similar',  opts:['单独的','相似的','简单的','相反的'], a:1 },
+      { w:'advantage',opts:['冒险','态度','优势','建议'], a:2 }
+    ]
+  },
+  {
+    id: '4k', label: '4000', size: 1000,
+    items: [
+      { w:'accurate',  opts:['明显的','准确的','足够的','尖锐的'], a:1 },
+      { w:'curious',   opts:['愤怒的','慷慨的','好奇的','严肃的'], a:2 },
+      { w:'maintain',  opts:['包含','维持','获得','解释'], a:1 },
+      { w:'persuade',  opts:['允许','阻止','说服','追求'], a:2 },
+      { w:'reliable',  opts:['可笑的','可靠的','可悲的','可敬的'], a:1 }
+    ]
+  },
+  {
+    id: '5k', label: '5000', size: 1000,
+    items: [
+      { w:'ambiguous',   opts:['雄心勃勃的','模棱两可的','明显的','无意义的'], a:1 },
+      { w:'deliberate',  opts:['精致的','混乱的','故意的','慷慨的'], a:2 },
+      { w:'inevitable',  opts:['难以置信的','不可见的','不可避免的','不可靠的'], a:2 },
+      { w:'prosperity',  opts:['贫困','财产','繁荣','可能性'], a:2 },
+      { w:'subtle',      opts:['突然的','简单的','微妙的','严重的'], a:2 }
+    ]
+  },
+  {
+    id: '7k', label: '7000', size: 2000,
+    items: [
+      { w:'scrutinize',  opts:['大声朗读','仔细审查','完全忽略','草率处理'], a:1 },
+      { w:'alleviate',   opts:['加剧','减轻','隔离','提高'], a:1 },
+      { w:'coherent',    opts:['巧合的','相互矛盾的','连贯的','混乱的'], a:2 },
+      { w:'pragmatic',   opts:['悲观的','虔诚的','务实的','狂热的'], a:2 },
+      { w:'discrepancy', opts:['描述','差异','讨论','分配'], a:1 }
+    ]
+  },
+  {
+    id: '10k', label: '10000', size: 3000,
+    items: [
+      { w:'ubiquitous', opts:['独一无二的','无处不在的','无所畏惧的','无法理解的'], a:1 },
+      { w:'ephemeral',  opts:['永恒的','短暂的','模糊的','虚幻的'], a:1 },
+      { w:'laconic',    opts:['冗长的','讽刺的','简洁的','忧郁的'], a:2 },
+      { w:'obfuscate',  opts:['阐明','使模糊不清','使恐惧','使解放'], a:1 },
+      { w:'tenacious',  opts:['柔弱的','顽强的','谨慎的','慷慨的'], a:1 }
+    ]
+  },
+  {
+    id: '20k', label: '20000', size: 10000,
+    items: [
+      { w:'perspicacious',  opts:['顽固的','敏锐的','暴躁的','怯懦的'], a:1 },
+      { w:'ineffable',      opts:['不可原谅的','难以言表的','无法治愈的','必不可少的'], a:1 },
+      { w:'recalcitrant',   opts:['慷慨大方的','桀骜不驯的','语无伦次的','毫无生气的'], a:1 },
+      { w:'soporific',      opts:['令人兴奋的','令人作呕的','令人昏昏欲睡的','令人发笑的'], a:2 },
+      { w:'pusillanimous',  opts:['傲慢的','贪婪的','懦弱的','残忍的'], a:2 }
+    ]
+  }
+];
+
+/* =========================================================
+   级别对照表
+   ========================================================= */
+const LEVELS = [
+  { max: 1000,     name:'入门级',  cefr:'A1',  exam:'小学 ~ 初中基础水平' },
+  { max: 2000,     name:'初级',    cefr:'A2',  exam:'中考 / 初中毕业水平' },
+  { max: 3500,     name:'中低级',  cefr:'B1',  exam:'高考 / 大学英语四级' },
+  { max: 5500,     name:'中级',    cefr:'B2',  exam:'大学英语六级 / 考研英语' },
+  { max: 8000,     name:'中高级',  cefr:'B2+', exam:'雅思 6.5–7.0 / 托福 90+' },
+  { max: 12000,    name:'高级',    cefr:'C1',  exam:'雅思 7.5+ / 托福 105+ / 专业文献无障碍阅读' },
+  { max: Infinity, name:'精通级',  cefr:'C2',  exam:'GRE / GMAT 高阶词汇，接近母语者水平' }
+];
+
+/* 词频段学习建议 */
+const BAND_ADVICE = {
+  '1k':  '核心 1000 高频词是英语的地基。建议重新过一遍词表，每天 20 个，重点记「发音 + 常用搭配 + 例句」，而不是只背中文意思。',
+  '2k':  '2000 词频段覆盖了日常对话的大部分内容。建议通过带字幕的美剧、播客来巩固这些词的「听力识别」，做到听到就能反应出来。',
+  '3k':  '3000 词频段是高考 / 四级的分水岭。建议配合真题阅读，把生词放进句子里记，同时留意熟词僻义（如 address 表示「处理」）。',
+  '4k':  '4000 词频段开始出现较多抽象词和书面语。建议做精读训练，每篇文章挑 10 个词做同义替换练习，强化语感。',
+  '5k':  '5000 词频段是六级 / 考研的核心区。建议用「同义词群」的方式扩展，比如把 ambiguous / vague / obscure 放在一起对比记忆。',
+  '7k':  '7000 词频段多为学术与书面词汇。建议阅读原版期刊与新闻（如 The Economist、The Guardian），配合 Anki 做间隔重复。',
+  '10k': '10000 词频段属于高级阅读词汇。建议大量阅读原版书籍，用词根词缀 + 词源法攻克生词，不要孤立地背单词表。',
+  '20k': '20000 词频段是 GRE 级别的冷僻词。除非备考 GRE / GMAT 或从事文学翻译，否则不必刻意强攻，保持高质量阅读输入即可。'
+};
+
+/* =========================================================
+   状态与工具函数
+   ========================================================= */
+let questions = [];
+let answers = [];
+let currentIndex = 0;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuestions(){
+  const qs = [];
+  BANDS.forEach(band => {
+    band.items.forEach(item => {
+      const opts = item.opts.map((text, i) => ({ text, correct: i === item.a }));
+      const shuffled = shuffle(opts);
+      qs.push({
+        bandId: band.id,
+        bandLabel: band.label + ' 词频段',
+        word: item.w,
+        options: shuffled,
+        answerIndex: shuffled.findIndex(o => o.correct),
+        locked: false
+      });
+    });
+  });
+  return qs;
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   开始测试
+   ========================================================= */
+function startQuiz(){
+  questions = buildQuestions();
+  answers = new Array(questions.length).fill(null);
+  currentIndex = 0;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+/* =========================================================
+   渲染当前题目
+   ========================================================= */
+function renderQuestion(){
+  const q = questions[currentIndex];
+
+  document.getElementById('qIndex').textContent =
+    `第 ${currentIndex + 1} / ${questions.length} 题`;
+  document.getElementById('bandTag').textContent = q.bandLabel;
+  document.getElementById('progressFill').style.width =
+    (currentIndex / questions.length * 100) + '%';
+
+  const wordEl = document.getElementById('wordEl');
+  wordEl.textContent = q.word;
+  wordEl.style.animation = 'none';
+  void wordEl.offsetWidth;
+  wordEl.style.animation = 'popIn .3s cubic-bezier(.4,0,.2,1)';
+
+  const optionsEl = document.getElementById('optionsEl');
+  optionsEl.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="letter">${letters[i]}</span><span class="opt-text">${opt.text}</span>`;
+    btn.addEventListener('click', () => handleAnswer(i));
+    optionsEl.appendChild(btn);
+  });
+
+  const dk = document.getElementById('dontKnowBtn');
+  dk.disabled = false;
+  dk.onclick = handleDontKnow;
+}
+
+/* =========================================================
+   作答处理
+   ========================================================= */
+function handleAnswer(choiceIdx){
+  const q = questions[currentIndex];
+  if (q.locked) return;
+  q.locked = true;
+  answers[currentIndex] = choiceIdx;
+
+  const buttons = Array.from(document.querySelectorAll('#optionsEl .option'));
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answerIndex) b.classList.add('correct');
+    else if (i === choiceIdx) b.classList.add('wrong');
+  });
+
+  document.getElementById('dontKnowBtn').disabled = true;
+  setTimeout(nextQuestion, 850);
+}
+
+function handleDontKnow(){
+  const q = questions[currentIndex];
+  if (q.locked) return;
+  q.locked = true;
+  answers[currentIndex] = -1;
+
+  const buttons = Array.from(document.querySelectorAll('#optionsEl .option'));
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answerIndex) b.classList.add('correct');
+  });
+
+  document.getElementById('dontKnowBtn').disabled = true;
+  setTimeout(nextQuestion, 850);
+}
+
+function nextQuestion(){
+  currentIndex++;
+  if (currentIndex >= questions.length) showResults();
+  else renderQuestion();
+}
+
+/* =========================================================
+   结果计算与展示
+   ========================================================= */
+function showResults(){
+  // 1. 各词频段统计
+  const stats = BANDS.map(band => {
+    let correct = 0, total = 0;
+    questions.forEach((q, i) => {
+      if (q.bandId === band.id){
+        total++;
+        if (answers[i] === q.answerIndex) correct++;
+      }
+    });
+    return { id: band.id, label: band.label, size: band.size, correct, total };
+  });
+
+  // 2. 估算词汇量 = Σ(该段正确率 × 该段词数)
+  let est = 0;
+  stats.forEach(s => { est += (s.correct / s.total) * s.size; });
+  est = Math.round(est / 50) * 50;
+
+  // 3. 匹配级别
+  const level = LEVELS.find(l => est <= l.max) || LEVELS[LEVELS.length - 1];
+
+  // 4. 填充结果
+  document.getElementById('estValue').textContent = est.toLocaleString();
+  document.getElementById('levelName').textContent = level.name;
+  document.getElementById('cefrValue').textContent = level.cefr;
+  document.getElementById('examValue').textContent = level.exam;
+
+  // 5. 频段条形图
+  const barsEl = document.getElementById('bandBars');
+  barsEl.innerHTML = '';
+  stats.forEach(s => {
+    const pct = Math.round(s.correct / s.total * 100);
+    const cls = pct >= 80 ? 'high' : (pct >= 50 ? 'mid' : 'low');
+
+    const row = document.createElement('div');
+    row.className = 'band-row';
+    row.innerHTML = `
+      <span class="band-name">${s.label}</span>
+      <div class="band-bar"><div class="band-fill ${cls}"></div></div>
+      <span class="band-pct">${s.correct}/${s.total}</span>
+    `;
+    barsEl.appendChild(row);
+
+    const fill = row.querySelector('.band-fill');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => { fill.style.width = pct + '%'; });
+    });
+  });
+
+  // 6. 学习建议
+  let adviceHTML = '';
+
+  const bottleneck = stats.find(s => s.correct / s.total < 0.8);
+  if (bottleneck){
+    adviceHTML += `<p><b>当前瓶颈：${bottleneck.label} 词频段（${bottleneck.correct}/${bottleneck.total}）</b></p>`;
+    adviceHTML += `<p>${BAND_ADVICE[bottleneck.id]}</p>`;
+  } else {
+    adviceHTML += `<p><b>各词频段表现均衡，非常出色！</b></p>`;
+    adviceHTML += `<p>接下来可以把重心从「输入」转向「输出」：写作、口语和原版阅读，把「认识的词」真正变成「会用的词」。</p>`;
+  }
+
+  let general;
+  if (est < 2000){
+    general = '建议先打牢高频词基础：每天 20 个核心词 + 例句跟读，坚持 3 个月会有明显提升。';
+  } else if (est < 5500){
+    general = '建议结合真题或原版材料做精读，把生词按词频归类记忆，比按字母表顺序背效率高得多。';
+  } else {
+    general = '建议保持大量可理解输入（原版书、播客、期刊），同时用间隔重复工具（如 Anki）定期巩固低频词。';
+  }
+  adviceHTML += `<p>${general}</p>`;
+
+  document.getElementById('adviceBox').innerHTML = adviceHTML;
+
+  showScreen('result');
+}
+</script>
+</body>
+</html>
